@@ -1,0 +1,56 @@
+1.Using uv package manager
+install uv -> curl -LsSf https://astral.sh/uv/install.sh | sh
+uv init
+uv venv
+source .venv/bin/activate
+uv add -r requirements.txt
+uv add ipykernel  ->for jupyter notebook
+uv add libraryname
+
+
+2.**LangChain is a framework for building AI agents — programs where a large language model (LLM) can use tools, follow instructions, and take actions to complete tasks.**
+
+In simple words: you give LangChain a model (like Claude, OpenAI, or Gemini), a prompt, and some tools (functions like "get the weather" or "search a database"), and it handles the loop of the model thinking, calling your tools, and returning an answer.
+
+The core API is `create_agent` ([LangChain overview](https://docs.langchain.com/oss/python/langchain/overview)):
+
+```python
+# pip install -qU langchain "langchain[openai]"
+from langchain.agents import create_agent
+
+def get_weather(city: str) -> str:
+    """Get weather for a given city."""
+    return f"It's always sunny in {city}!"
+
+agent = create_agent(
+    model="openai:gpt-6.1-sol",
+    tools=[get_weather],
+    system_prompt="You are a helpful assistant",
+)
+
+result = agent.invoke(
+    {"messages": [{"role": "user", "content": "What's the weather in San Francisco?"}]}
+)
+```
+
+How it fits with the rest of the ecosystem ([overview](https://docs.langchain.com/oss/python/langchain/overview)):
+
+- **LangChain** – the customizable agent harness (`create_agent`) for most use cases.
+- **LangGraph** – a lower-level orchestration framework for advanced, mixed deterministic/agentic workflows.
+- **LangSmith** – tracing, debugging, and evaluation for agents built with any of these.
+
+**Relevant docs:**
+
+- [LangChain overview](https://docs.langchain.com/oss/python/langchain/overview)
+
+
+**A framework is a reusable set of tools and ready-made building blocks that handles the common, repetitive parts of a task so you only write the code specific to your app.**
+
+Think of it like building a house: the framework gives you the foundation, plumbing, and structure already built — you just design the rooms.
+
+Applied to LangChain ([overview](https://docs.langchain.com/oss/python/langchain/overview)):
+
+- Without a framework, you would have to write the LLM API calls, the loop where the model decides when to call tools, error handling, and message formatting yourself.
+- LangChain provides that machinery for you: it runs the "agent loop" (model thinks → calls your tool → gets a result → thinks again), so you only write your tools and prompt.
+
+That's why in the earlier example, the only application-specific code was the `get_weather` function and the prompt — everything else (sending messages to the model, executing tool calls, returning the final answer) was handled by the framework.
